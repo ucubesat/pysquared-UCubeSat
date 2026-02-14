@@ -18,8 +18,6 @@ import json
 import time
 from collections import OrderedDict
 
-from microcontroller import Processor
-
 from .binary_encoder import BinaryDecoder, BinaryEncoder
 from .hardware.radio.packetizer.packet_manager import PacketManager
 from .logger import Logger
@@ -53,8 +51,7 @@ class Beacon:
         | MagnetometerProto
         | TemperatureSensorProto
         | Flag
-        | Counter
-        | Processor,
+        | Counter,
     ) -> None:
         """Initializes the Beacon.
 
@@ -76,8 +73,7 @@ class Beacon:
             | MagnetometerProto
             | TemperatureSensorProto
             | Flag
-            | Counter
-            | Processor,
+            | Counter,
             ...,
         ] = args
 
@@ -221,9 +217,7 @@ class Beacon:
             state: The state dictionary to update.
         """
         for index, sensor in enumerate(self._sensors):
-            if isinstance(sensor, Processor):
-                self._add_processor_data(state, sensor, index)
-            elif isinstance(sensor, Flag):
+            if isinstance(sensor, Flag):
                 self._add_flag_data(state, sensor, index)
             elif isinstance(sensor, Counter):
                 self._add_counter_data(state, sensor, index)
@@ -237,13 +231,6 @@ class Beacon:
                 self._add_power_monitor_data(state, sensor, index)
             elif isinstance(sensor, TemperatureSensorProto):
                 self._add_temperature_sensor_data(state, sensor, index)
-
-    def _add_processor_data(
-        self, state: OrderedDict[str, object], sensor: Processor, index: int
-    ) -> None:
-        """Adds processor data to the beacon state."""
-        sensor_name = sensor.__class__.__name__
-        state[f"{sensor_name}_{index}_temperature"] = sensor.temperature
 
     def _add_flag_data(
         self, state: OrderedDict[str, object], sensor: Flag, index: int
@@ -473,10 +460,7 @@ class Beacon:
             sensor: The sensor instance
             index: The sensor index
         """
-        if isinstance(sensor, Processor):
-            sensor_name = sensor.__class__.__name__
-            state[f"{sensor_name}_{index}_temperature"] = 0.0
-        elif isinstance(sensor, Flag):
+        if isinstance(sensor, Flag):
             state[f"{sensor.get_name()}_{index}"] = False
         elif isinstance(sensor, Counter):
             state[f"{sensor.get_name()}_{index}"] = 0
